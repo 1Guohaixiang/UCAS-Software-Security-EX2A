@@ -342,7 +342,7 @@ uid=1000(ghx) ... __PWNED__</pre>
 <div class="cap">图 2-3　ret2shellcode 在 RWE 版二进制上实测成功</div>
 
 <div class="box amber">
-<b>如实记录：</b>这不是「脚本写得不对」，而是**内核行为随年代变化**。同一份 Exp 在原版二进制上必然 NX；
+<b>如实记录：</b>这不是「脚本写得不对」，而是<b>内核行为随年代变化</b>。同一份 Exp 在原版二进制上必然 NX；
 在打了 RWE 补丁的副本上稳定成功。报告同时保留两种证据，避免助教复现时踩坑。
 </div>
 
@@ -390,7 +390,7 @@ uid=1000(ghx) ... __PWNED__</pre>
 <tr><td>关键约束</td><td><code>system</code> 不会正常返回，但仍要给它一个「返回地址」，否则参数会被错位</td></tr>
 </table>
 
-<p>rt2libc1 的意义在于理解 <b>cdecl 的栈布局</b>：函数通过 <code>ret</code> 进入后，<code>[esp]</code> 是返回地址，<code>[esp+4]</code> 才是第一个参数。
+<p>ret2libc1 的意义在于理解 <b>cdecl 的栈布局</b>：函数通过 <code>ret</code> 进入后，<code>[esp]</code> 是返回地址，<code>[esp+4]</code> 才是第一个参数。
 因此「<code>system@plt</code> 后面紧跟 <code>/bin/sh</code>」是错的，必须先垫一个假返回地址：</p>
 
 <table class="stack">
@@ -898,7 +898,8 @@ advanced  SROP (smallest)                   2.4s  PASS (OK)
 
 <h2>5.1 Git 仓库与提交轨迹</h2>
 <p>完整源码与分阶段提交记录托管于：<b>https://github.com/1Guohaixiang/UCAS-Software-Security-EX2A</b></p>
-<pre>09291b4 docs: refresh report pdf with final commit history
+<pre>5cf6a10 docs: enrich appendix with gdb and strace evidence
+09291b4 docs: refresh report pdf with final commit history
 97b009a docs: add final report pdf
 21c2a55 docs: add stack layout diagrams, report sources and demo recording script
 1b1c450 test: add unified automated verification script for all challenges
@@ -910,8 +911,13 @@ bf2d40d feat(advanced): solve SROP (smallest) with forged sigreturn frame
 39581f1 feat(basic): solve ret2libc1 with forged cdecl stack frame
 5cfefce feat(basic): solve ret2syscall via int 0x80 gadgets
 8131b6b feat(basic): solve ret2shellcode with RWX bss buffer and patch tool
-7cf8590 feat(basic): solve ret2text and add exploit script
 
+--- 5cf6a10 docs: enrich appendix with gdb and strace evidence
+
+ report/part4_ch45.html                             |  23 +++++++++++++
+ report/report.html                                 |  38 +++++++++++++++++----
+ ...67\347\277\224_202628015059009_ex2A_report.pdf" | Bin 1209109 -> 1212112 bytes
+ 3 files changed, 54 insertions(+), 7 deletions(-)
 --- 09291b4 docs: refresh report pdf with final commit history
 
  report/report.html                                 |  22 ++++++++++++++-------
@@ -928,26 +934,7 @@ bf2d40d feat(advanced): solve SROP (smallest) with forged sigreturn frame
  report/part4_ch45.html                             |   6 +-
  report/report.html                                 | 994 +++++++++++++++++++++
  ...67\347\277\224_202628015059009_ex2A_report.pdf" | Bin 0 -> 1208908 bytes
- 9 files changed, 1063 insertions(+), 64 deletions(-)
---- 21c2a55 docs: add stack layout diagrams, report sources and demo recording script
-
- report/assets/checksec.txt          |  79 +++++++++
- report/assets/env.txt               |  27 ++++
- report/assets/gdb_ret2csu.txt       |  21 +++
- report/assets/gdb_ret2dlresolve.txt |  15 ++
- report/assets/gdb_ret2text.txt      |  10 ++
- report/assets/gdb_srop.txt          |  13 ++
- report/assets/libc.txt              |  14 ++
- report/assets/strace_srop.txt       |  20 +++
- report/build_report.py              |  45 ++++++
- report/part0_head.html              | 133 +++++++++++++++
- report/part1_ch1.html               | 109 +++++++++++++
- report/part2_ch2.html               | 269 +++++++++++++++++++++++++++++++
- report/part3_ch3.html               | 312 ++++++++++++++++++++++++++++++++++++
- report/part4_ch45.html              | 126 +++++++++++++++
- video/demo.sh                       |  91 +++++++++++
- video/rec.py                        |  49 ++++++
- 16 files changed, 1333 insertions(+)</pre>
+ 9 files changed, 1063 insertions(+), 64 deletions(-)</pre>
 <div class="cap">图 5-1　<code>git log --oneline --stat</code> 节选（完整记录见仓库）</div>
 
 <h2>5.2 源码目录说明</h2>

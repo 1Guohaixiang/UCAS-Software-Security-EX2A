@@ -95,7 +95,7 @@ uid=1000(ghx) ... __PWNED__</pre>
 <div class="cap">图 2-3　ret2shellcode 在 RWE 版二进制上实测成功</div>
 
 <div class="box amber">
-<b>如实记录：</b>这不是「脚本写得不对」，而是**内核行为随年代变化**。同一份 Exp 在原版二进制上必然 NX；
+<b>如实记录：</b>这不是「脚本写得不对」，而是<b>内核行为随年代变化</b>。同一份 Exp 在原版二进制上必然 NX；
 在打了 RWE 补丁的副本上稳定成功。报告同时保留两种证据，避免助教复现时踩坑。
 </div>
 
@@ -143,7 +143,7 @@ uid=1000(ghx) ... __PWNED__</pre>
 <tr><td>关键约束</td><td><code>system</code> 不会正常返回，但仍要给它一个「返回地址」，否则参数会被错位</td></tr>
 </table>
 
-<p>rt2libc1 的意义在于理解 <b>cdecl 的栈布局</b>：函数通过 <code>ret</code> 进入后，<code>[esp]</code> 是返回地址，<code>[esp+4]</code> 才是第一个参数。
+<p>ret2libc1 的意义在于理解 <b>cdecl 的栈布局</b>：函数通过 <code>ret</code> 进入后，<code>[esp]</code> 是返回地址，<code>[esp+4]</code> 才是第一个参数。
 因此「<code>system@plt</code> 后面紧跟 <code>/bin/sh</code>」是错的，必须先垫一个假返回地址：</p>
 
 <table class="stack">
