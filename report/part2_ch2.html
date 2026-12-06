@@ -1,8 +1,8 @@
 <!-- ========================= 第 2 章 ========================= -->
-<h1>第 2 章　基础 ROP 复现与分析（6 题）</h1>
+<h1 id="ch2">第 2 章　基础 ROP 复现与分析（6 题）</h1>
 <p class="small">本章所有偏移均来自 <code>gdb</code> 动态验证，而非仅看反编译；所有截图/输出均来自本机实测。</p>
 
-<h2>2.1 ret2text：返回到现成的 system("/bin/sh")</h2>
+<h2 id="s21">2.1 ret2text：返回到现成的 system("/bin/sh")</h2>
 <table>
 <tr><th style="width:15%">条件</th><th>内容</th></tr>
 <tr><td>保护</td><td>32 位 / Partial RELRO / <b>No Canary</b> / <b>NX enabled</b> / <b>No PIE</b></td></tr>
@@ -57,7 +57,7 @@ __PWNED__</pre>
 <b>只要控制 EIP/EIP 指向的代码满足调用约定，参数完全可以由攻击者从栈上伪造</b>。
 </div>
 
-<h2>2.2 ret2shellcode：把 shellcode 写进可执行缓冲区</h2>
+<h2 id="s22">2.2 ret2shellcode：把 shellcode 写进可执行缓冲区</h2>
 <table>
 <tr><th style="width:15%">条件</th><th>内容</th></tr>
 <tr><td>保护</td><td>32 位 / Partial RELRO / No Canary / No PIE；checksec：<b>Stack: Executable, RWX: Has RWX segments</b>（来自 <code>GNU_STACK RWE</code>）</td></tr>
@@ -99,7 +99,7 @@ uid=1000(ghx) ... __PWNED__</pre>
 在打了 RWE 补丁的副本上稳定成功。报告同时保留两种证据，避免助教复现时踩坑。
 </div>
 
-<h2>2.3 ret2syscall：无 system 时直接构造 execve</h2>
+<h2 id="s23">2.3 ret2syscall：无 system 时直接构造 execve</h2>
 <table>
 <tr><th style="width:15%">条件</th><th>内容</th></tr>
 <tr><td>保护</td><td>32 位 / 静态链接 / Partial RELRO / No Canary / NX / No PIE</td></tr>
@@ -135,7 +135,7 @@ uid=1000(ghx) ... __PWNED__</pre>
 代价是需要能控制 <code>eax/ebx/ecx/edx</code> 四个寄存器。这也解释了为什么 64 位下没有 <code>pop rdx</code> 时会需要 ret2csu。
 </div>
 
-<h2>2.4 ret2libc1：cdecl 栈帧与 system@plt</h2>
+<h2 id="s24">2.4 ret2libc1：cdecl 栈帧与 system@plt</h2>
 <table>
 <tr><th style="width:15%">条件</th><th>内容</th></tr>
 <tr><td>保护</td><td>32 位 / 动态链接 / Partial RELRO / No Canary / NX / No PIE</td></tr>
@@ -158,7 +158,7 @@ uid=1000(ghx) ... __PWNED__</pre>
 uid=1000(ghx) ... __PWNED__</pre>
 <div class="cap">图 2-5　ret2libc1 实测成功</div>
 
-<h2>2.5 ret2libc2：两种栈布局方案对比（本题重点）</h2>
+<h2 id="s25">2.5 ret2libc2：两种栈布局方案对比（本题重点）</h2>
 <table>
 <tr><th style="width:15%">条件</th><th>内容</th></tr>
 <tr><td>保护</td><td>32 位 / 动态链接 / NX / No Canary / No PIE</td></tr>
@@ -211,7 +211,7 @@ io.sendline(payload); io.sendline(b"/bin/sh")</pre>
 [+] 成功拿到 shell   (uid=1000(ghx) ... __PWNED__)</pre>
 <div class="cap">图 2-6　两种方案均实测成功（<code>exp_ret2libc2_v1_pop.py</code> / <code>exp_ret2libc2_v2_reuse.py</code>）</div>
 
-<h2>2.6 ret2libc3：GOT 泄露、两阶段利用与偏移陷阱</h2>
+<h2 id="s26">2.6 ret2libc3：GOT 泄露、两阶段利用与偏移陷阱</h2>
 <table>
 <tr><th style="width:15%">条件</th><th>内容</th></tr>
 <tr><td>保护</td><td>32 位 / 动态链接 / Partial RELRO / No Canary / NX / No PIE；libc 开 ASLR</td></tr>

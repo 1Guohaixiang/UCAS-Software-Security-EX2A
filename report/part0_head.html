@@ -24,8 +24,8 @@ body { margin: 0; }
 h1, h2, h3, h4 { font-family: "Noto Sans CJK SC", sans-serif; color: #12325c; }
 h1 { font-size: 17pt; margin: 0 0 10pt; border-bottom: 2.5pt solid #12325c; padding-bottom: 4pt; page-break-before: always; }
 h1.nobreak { page-break-before: avoid; }
-h2 { font-size: 12.6pt; margin: 16pt 0 6pt; border-left: 4pt solid #2b5d99; padding-left: 6pt; }
-h3 { font-size: 11pt; margin: 12pt 0 4pt; color: #1b4b7f; }
+h2 { font-size: 12.6pt; margin: 16pt 0 6pt; page-break-after: avoid; border-left: 4pt solid #2b5d99; padding-left: 6pt; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; page-break-after: avoid; color: #1b4b7f; }
 p { margin: 4pt 0; text-align: justify; }
 ul, ol { margin: 4pt 0 4pt 18pt; padding: 0; }
 li { margin: 2pt 0; }
@@ -50,9 +50,10 @@ tr:nth-child(even) td { background: #f6f9fc; }
 .small { font-size: 8.6pt; color: #555; }
 
 /* 栈布局图 */
-.stack { border-collapse: collapse; width: 62%; margin: 8pt auto; font-family: "DejaVu Sans Mono", "Noto Sans CJK SC"; font-size: 8.2pt; }
+.stack { border-collapse: collapse; width: 84%; margin: 8pt auto; font-family: "DejaVu Sans Mono", "Noto Sans CJK SC"; font-size: 8.2pt; }
 .stack td { border: 0.6pt solid #5b6b7f; padding: 2.5pt 6pt; text-align: left; }
-.stack td.addr { color: #666; width: 22%; font-size: 7.6pt; }
+.stack td.addr { color: #666; width: 20%; font-size: 7.6pt; }
+.stack td:last-child { width: 32%; }
 .stack td.hl { background: #ffe9c7; font-weight: 700; }
 .stack td.hl2 { background: #d9e9ff; font-weight: 700; }
 .stack td.dim { color: #888; background: #f2f2f2; }
@@ -74,6 +75,10 @@ tr:nth-child(even) td { background: #f6f9fc; }
 .toc .l2 { margin-left: 16pt; color: #333; }
 .toc .p { float: right; color: #777; }
 .keep { page-break-inside: avoid; }
+.toc a { color: inherit; text-decoration: none; }
+.toc a::after { content: target-counter(attr(href), page); float: right; color: #777; }
+.toc .l1 a::after { color: #12325c; }
+
 </style>
 </head>
 <body>
@@ -98,36 +103,3 @@ tr:nth-child(even) td { background: #f6f9fc; }
   </div>
 </div>
 
-<!-- ========================= 目录 ========================= -->
-<div class="toc">
-  <h1 class="nobreak" style="page-break-before:avoid">目　录</h1>
-  <div class="l1">第 1 章　实验概述与环境搭建 <span class="p">1</span></div>
-  <div class="l2">1.1 实验目标与完成情况总览 <span class="p">1</span></div>
-  <div class="l2">1.2 实验环境与工具链 <span class="p">1</span></div>
-  <div class="l2">1.3 进程内存、ELF 与 x86 调用约定速览 <span class="p">2</span></div>
-  <div class="l2">1.4 五大防护机制与 checksec 解读 <span class="p">3</span></div>
-  <div class="l2">1.5 环境差异与适配（glibc 2.39 / 新内核） <span class="p">3</span></div>
-
-  <div class="l1">第 2 章　基础 ROP 复现与分析（6 题） <span class="p">5</span></div>
-  <div class="l2">2.1 ret2text：返回到现成的 system("/bin/sh") <span class="p">5</span></div>
-  <div class="l2">2.2 ret2shellcode：把 shellcode 写进可执行缓冲区 <span class="p">6</span></div>
-  <div class="l2">2.3 ret2syscall：无 system 时直接构造 execve <span class="p">8</span></div>
-  <div class="l2">2.4 ret2libc1：cdecl 栈帧与 system@plt <span class="p">9</span></div>
-  <div class="l2">2.5 ret2libc2：两种栈布局方案对比 <span class="p">10</span></div>
-  <div class="l2">2.6 ret2libc3：GOT 泄露、两阶段利用与偏移陷阱 <span class="p">12</span></div>
-
-  <div class="l1">第 3 章　中 / 高级 ROP 深度实战专题 <span class="p">15</span></div>
-  <div class="l2">3.1 选题背景与赛题条件 <span class="p">15</span></div>
-  <div class="l2">3.2 中级：ret2csu 的底层原理 <span class="p">15</span></div>
-  <div class="l2">3.3 中级：ret2csu 攻击链与 GDB 验证 <span class="p">17</span></div>
-  <div class="l2">3.4 高级：ret2dlresolve 与延迟绑定三表 <span class="p">18</span></div>
-  <div class="l2">3.5 高级：伪造结构的逐字节推导 <span class="p">20</span></div>
-  <div class="l2">3.6 现代 glibc 上的两个“坑”与绕过（How） <span class="p">21</span></div>
-  <div class="l2">3.7 高级：SROP 与 smallest 的信号帧利用 <span class="p">23</span></div>
-  <div class="l2">3.8 多方案横向对比 <span class="p">25</span></div>
-  <div class="l2">3.9 实测验证 <span class="p">26</span></div>
-
-  <div class="l1">第 4 章　Best Practice 与 ROP 利用方法论 <span class="p">27</span></div>
-  <div class="l1">第 5 章　开发过程与提交说明 <span class="p">29</span></div>
-  <div class="l1">附录 A　一键回归验证与关键证据 <span class="p">30</span></div>
-</div>

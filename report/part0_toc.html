@@ -1,0 +1,33 @@
+<!-- ========================= 目录 ========================= -->
+<div class="toc">
+  <h1 class="nobreak" style="page-break-before:avoid">目　录</h1>
+  <div class="l1"><a href="#ch1">第 1 章　实验概述与环境搭建</a></div>
+  <div class="l2"><a href="#s11">1.1 实验目标与完成情况总览</a></div>
+  <div class="l2"><a href="#s12">1.2 实验环境与工具链</a></div>
+  <div class="l2"><a href="#s13">1.3 进程内存、ELF 与 x86 调用约定速览</a></div>
+  <div class="l2"><a href="#s14">1.4 五大防护机制与 checksec 解读</a></div>
+  <div class="l2"><a href="#s15">1.5 环境差异与适配（glibc 2.39 / 新内核）</a></div>
+
+  <div class="l1"><a href="#ch2">第 2 章　基础 ROP 复现与分析（6 题）</a></div>
+  <div class="l2"><a href="#s21">2.1 ret2text：返回到现成的 system("/bin/sh")</a></div>
+  <div class="l2"><a href="#s22">2.2 ret2shellcode：把 shellcode 写进可执行缓冲区</a></div>
+  <div class="l2"><a href="#s23">2.3 ret2syscall：无 system 时直接构造 execve</a></div>
+  <div class="l2"><a href="#s24">2.4 ret2libc1：cdecl 栈帧与 system@plt</a></div>
+  <div class="l2"><a href="#s25">2.5 ret2libc2：两种栈布局方案对比</a></div>
+  <div class="l2"><a href="#s26">2.6 ret2libc3：GOT 泄露、两阶段利用与偏移陷阱</a></div>
+
+  <div class="l1"><a href="#ch3">第 3 章　中 / 高级 ROP 深度实战专题</a></div>
+  <div class="l2"><a href="#s31">3.1 选题背景与赛题条件</a></div>
+  <div class="l2"><a href="#s32">3.2 中级：ret2csu 的底层原理</a></div>
+  <div class="l2"><a href="#s33">3.3 中级：ret2csu 攻击链与 GDB 验证</a></div>
+  <div class="l2"><a href="#s34">3.4 高级：ret2dlresolve 与延迟绑定三表</a></div>
+  <div class="l2"><a href="#s35">3.5 高级：伪造结构的逐字节推导</a></div>
+  <div class="l2"><a href="#s36">3.6 现代 glibc 上的两个“坑”与绕过（How）</a></div>
+  <div class="l2"><a href="#s37">3.7 高级：SROP 与 smallest 的信号帧利用</a></div>
+  <div class="l2"><a href="#s38">3.8 多方案横向对比</a></div>
+  <div class="l2"><a href="#s39">3.9 实测验证</a></div>
+
+  <div class="l1"><a href="#ch4">第 4 章　Best Practice 与 ROP 利用方法论</a></div>
+  <div class="l1"><a href="#ch5">第 5 章　开发过程与提交说明</a></div>
+  <div class="l1"><a href="#appa">附录 A　一键回归验证与关键证据</a></div>
+</div>

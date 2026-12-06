@@ -20,7 +20,7 @@ def git(*args):
 def main():
     url = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_URL
     parts = [HERE / f"part{i}_{name}.html" for i, name in
-             [(0, "head"), (1, "ch1"), (2, "ch2"), (3, "ch3"), (4, "ch45")]]
+             [(0, "head"), (0, "toc"), (1, "ch1"), (2, "ch2"), (3, "ch3"), (4, "ch45")]]
     html = "".join(p.read_text(encoding="utf-8") for p in parts)
 
     log = git("log", "--oneline", "-13")
