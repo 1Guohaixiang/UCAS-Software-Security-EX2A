@@ -1,0 +1,21 @@
+Breakpoint 1 at 0x400609
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, 0x0000000000400609 in __libc_csu_init ()
+--- 命中断点：即将 call [r12+rbx*8] ---
+rdi            0x1                 1
+rsi            0x601018            6295576
+rdx            0x8                 8
+r12            0x601018            6295576
+r13            0x8                 8
+r14            0x601018            6295576
+r15            0x1                 1
+rbx            0x0                 0
+rbp            0x1                 0x1
+=> 0x400609 <__libc_csu_init+73>:	call   *(%r12,%rbx,8)
+   0x40060d <__libc_csu_init+77>:	add    $0x1,%rbx
+   0x400611 <__libc_csu_init+81>:	cmp    %rbp,%rbx
+   0x400614 <__libc_csu_init+84>:	jne    0x400600 <__libc_csu_init+64>
+   0x400616 <__libc_csu_init+86>:	add    $0x8,%rsp
+   0x40061a <__libc_csu_init+90>:	pop    %rbx

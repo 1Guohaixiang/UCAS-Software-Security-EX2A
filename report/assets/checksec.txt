@@ -1,0 +1,79 @@
+===== 01_basic_rop/ret2text/ret2text
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x8048000)
+Stripped:   No
+Debuginfo:  Yes
+01_basic_rop/ret2text/ret2text: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), dynamically linked, 
+
+===== 01_basic_rop/ret2shellcode/ret2shellcode
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled on new kernels
+PIE:        No PIE (0x8048000)
+Stack:      Executable
+RWX:        Has RWX segments
+Stripped:   No
+Debuginfo:  Yes
+01_basic_rop/ret2shellcode/ret2shellcode: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), dynamicall
+
+===== 01_basic_rop/ret2syscall/ret2syscall
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x8048000)
+Stripped:   No
+Debuginfo:  Yes
+01_basic_rop/ret2syscall/ret2syscall: ELF 32-bit LSB executable, Intel 80386, version 1 (GNU/Linux), staticall
+
+===== 01_basic_rop/ret2libc1/ret2libc1
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x8048000)
+Stripped:   No
+Debuginfo:  Yes
+01_basic_rop/ret2libc1/ret2libc1: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), dynamically linked
+
+===== 01_basic_rop/ret2libc2/ret2libc2
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x8048000)
+Stripped:   No
+Debuginfo:  Yes
+01_basic_rop/ret2libc2/ret2libc2: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), dynamically linked
+
+===== 01_basic_rop/ret2libc3/ret2libc3
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x8048000)
+Stripped:   No
+Debuginfo:  Yes
+01_basic_rop/ret2libc3/ret2libc3: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), dynamically linked
+
+===== 02_medium_rop/ret2csu_level5/level5
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x400000)
+Stripped:   No
+02_medium_rop/ret2csu_level5/level5: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, 
+
+===== 03_advanced_rop/ret2dlresolve_pwn200/main_partial_relro_32
+RELRO:      Partial RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x8048000)
+Stripped:   No
+03_advanced_rop/ret2dlresolve_pwn200/main_partial_relro_32: ELF 32-bit LSB executable, Intel 80386, version 1 
+
+===== 03_advanced_rop/srop_smallest/smallest
+RELRO:      No RELRO
+Stack:      No canary found
+NX:         NX enabled
+PIE:        No PIE (0x400000)
+03_advanced_rop/srop_smallest/smallest: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked
+

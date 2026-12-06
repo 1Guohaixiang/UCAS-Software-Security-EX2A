@@ -1,0 +1,14 @@
+$ ldd ./ret2libc3
+	linux-gate.so.1 (0xf7f58000)
+	libc.so.6 => /lib32/libc.so.6 (0xf7d15000)
+	/lib/ld-linux.so.2 (0xf7f5a000)
+
+$ ldd ./level5
+	linux-vdso.so.1 (0x00007ffe205fa000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000761d40e00000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000761d410e2000)
+
+$ ldd ./main_partial_relro_32
+	linux-gate.so.1 (0xf7f83000)
+	libc.so.6 => /lib32/libc.so.6 (0xf7d40000)
+	/lib/ld-linux.so.2 (0xf7f85000)

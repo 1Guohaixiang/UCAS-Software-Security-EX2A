@@ -1,0 +1,15 @@
+Breakpoint 1 at 0x8048370
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, 0x08048370 in ?? ()
+--- 命中断点：plt0，栈顶即 reloc_index=0x1de0 ---
+eip            0x8048370           0x8048370
+esp            0xffffcbf8          0xffffcbf8
+ebx            0x0                 0
+0xffffcbf8:	0x00001de0	0xdeadbeef	0x0804a300	0x0000000a
+0xffffcc08:	0x00000000	0x00000000
+=> 0x8048370:	push   0x804a004
+   0x8048376:	jmp    *0x804a008
+   0x804837c:	add    %al,(%eax)
+   0x804837e:	add    %al,(%eax)

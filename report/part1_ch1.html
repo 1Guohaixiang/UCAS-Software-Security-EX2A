@@ -1,0 +1,109 @@
+<!-- ========================= 第 1 章 ========================= -->
+<h1>第 1 章　实验概述与环境搭建</h1>
+
+<h2>1.1 实验目标与完成情况总览</h2>
+<p>本实验以「栈溢出 → 控制流劫持 → ROP」为主线：先复现 CTF-wiki 基本 ROP 的 6 道递进题目，理解
+<code>ret2text / ret2shellcode / ret2syscall / ret2libc1~3</code> 的演进逻辑；再完成 1 道中级题
+<code>ret2csu</code> 与 2 道高级题 <code>ret2dlresolve</code>、<code>SROP</code>，重点分析 64 位寄存器传参、
+ELF 延迟绑定与 Linux 信号帧这三块底层机制。所有 Exp 均在真实 Linux 环境实测拿到交互式 shell，
+并提供一键回归脚本 <code>verify_all.py</code>（11/11 通过）。</p>
+
+<table>
+<tr><th style="width:7%">级别</th><th style="width:23%">题目 / 二进制</th><th style="width:9%">架构</th><th style="width:37%">核心机制</th><th style="width:11%">Exp</th><th style="width:13%">状态</th></tr>
+<tr><td>基础</td><td>ret2text</td><td>i386</td><td>返回到程序自带的 <code>system("/bin/sh")</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
+<tr><td>基础</td><td>ret2shellcode</td><td>i386</td><td>shellcode 写入 <code>.bss</code>（buf2），劫持到缓冲区执行</td><td>1 个 + 补丁工具</td><td class="ok">✔ 实机 shell</td></tr>
+<tr><td>基础</td><td>ret2syscall</td><td>i386 静态</td><td>gadget 布置 <code>execve</code>，<code>int 0x80</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
+<tr><td>基础</td><td>ret2libc1</td><td>i386</td><td><code>system@plt</code> + <code>.rodata</code> 中的 <code>/bin/sh</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
+<tr><td>基础</td><td>ret2libc2</td><td>i386</td><td>无 <code>/bin/sh</code>：<code>gets</code> 写入 <code>.bss</code> 再 <code>system</code></td><td><b>2 个</b>（对比）</td><td class="ok">✔ 双方案均通</td></tr>
+<tr><td>基础</td><td>ret2libc3</td><td>i386</td><td>两阶段：<code>puts@got</code> 泄露 → 计算 <code>libc_base</code> → <code>system</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
+<tr><td>中级</td><td>ret2csu（HITCON level5）</td><td>x86-64</td><td><code>__libc_csu_init</code> 万能 gadget 控制 <code>rdi/rsi/rdx</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
+<tr><td>高级</td><td>ret2dlresolve（XDCTF2015 pwn200）</td><td>i386</td><td>伪造 <code>.rel.plt/.dynsym/.dynstr</code> 骗过 <code>_dl_runtime_resolve</code></td><td><b>2 个</b>（手工 / pwntools）</td><td class="ok">✔ 双方案均通</td></tr>
+<tr><td>高级</td><td>SROP（360 春秋杯 smallest）</td><td>x86-64</td><td>伪造 <code>sigframe</code>，一次 <code>rt_sigreturn</code> 控制全部寄存器</td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
+</table>
+
+<div class="box green">
+<b>成果一句话总结：</b>基础 6 题全部打穿并额外做了 ret2libc2 的双方案对比；中级用 ret2csu 完成 64 位「无 pop rdx」的泄露 + 写内存 + 执行三段链；高级同时完成
+ret2dlresolve 的<b>手工全量伪造</b>与 <b>pwntools 自动化</b>两套实现，并额外完成纯系统调用、不依赖 libc 的 SROP。所有脚本都能在任意工作目录下用
+<code>python3 exp_*.py</code> 直接复现，<code>verify_all.py</code> 一键回归 11/11 通过。
+</div>
+
+<h2>1.2 实验环境与工具链</h2>
+<table>
+<tr><th style="width:22%">项目</th><th>版本 / 参数</th><th style="width:34%">说明</th></tr>
+<tr><td>操作系统</td><td>Ubuntu 24.04.4 LTS（WSL2）</td><td>内核 6.6.87.2-microsoft-standard-WSL2，x86_64</td></tr>
+<tr><td>编译器</td><td>gcc 13.3.0</td><td>32 位程序需 <code>libc6-i386</code> / <code>gcc-multilib</code></td></tr>
+<tr><td>调试器</td><td>GNU gdb 15.1</td><td>配合 <code>-batch</code> 脚本做偏移与寄存器取证</td></tr>
+<tr><td>利用框架</td><td>pwntools 4.15.1</td><td><code>ELF / ROP / SigreturnFrame / Ret2dlresolvePayload</code></td></tr>
+<tr><td>gadget 工具</td><td>ROPgadget 7.7</td><td><code>--only "pop|ret"</code>、<code>--depth</code></td></tr>
+<tr><td>系统 libc</td><td>glibc 2.39-0ubuntu8.12</td><td>32 位：<code>/lib32/libc.so.6</code>；64 位：<code>/lib/x86_64-linux-gnu/libc.so.6</code></td></tr>
+<tr><td>ASLR</td><td><code>randomize_va_space = 2</code></td><td>全随机化开启，所有泄露/计算均在 ASLR 开启下完成</td></tr>
+</table>
+
+<pre>$ uname -a
+Linux ghx 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC ... x86_64 GNU/Linux
+$ gcc --version | head -1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ gdb --version | head -1
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+$ python3 -c "import pwn; print(pwn.version)"
+4.15.1
+$ ROPgadget --version | head -1
+Version:        ROPgadget v7.7
+$ ldd --version | head -1
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+$ cat /proc/sys/kernel/randomize_va_space
+2</pre>
+<div class="cap">图 1-1　实验环境取证（完整输出见 <code>report/assets/env.txt</code>）</div>
+
+<h2>1.3 进程内存、ELF 与 x86 调用约定速览</h2>
+<p><b>（1）ELF 与段权限。</b>可执行文件由 ELF 头、程序头表（<code>PT_LOAD</code> 等）与节表组成。运行时真正决定页权限的是程序头的 <code>p_flags</code>：
+<code>.text</code> 可读可执行（R-X），<code>.rodata</code> 只读，<code>.data/.bss</code> 可读可写（RW），<code>.plt</code> 在代码段内（R-X），
+<code>.got/.got.plt</code> 在数据段内（RW）。ROP 的本质就是：<b>把数据段里精心排布的数据，通过 <code>ret</code> 解释成指令流</b>——
+这正是冯·诺伊曼结构「数据与指令同源」的天然弱点。</p>
+<p><b>（2）进程虚拟内存。</b>Linux 用 <code>task_struct → mm_struct → vm_area_struct</code> 描述地址空间：低地址依次是代码段、数据段、堆（向高地址增长），
+高地址是共享库映射区与栈（向低地址增长）。ASLR 随机化的是各映射区的<b>页基址</b>，页内低 12 位偏移保持不变——这就是
+「泄露一个 libc 函数地址即可反推整个 libc 基址」的根本原因。</p>
+<p><b>（3）调用约定。</b>IA-32 使用 <code>cdecl</code>：参数从右向左压栈，返回值在 <code>eax</code>，由调用者清理栈；函数入口处
+<code>[esp]</code> 是返回地址、<code>[esp+4]</code> 是第 1 个参数。x86-64 System V 则用 <code>rdi, rsi, rdx, rcx, r8, r9</code> 传前 6 个参数，
+并要求 <code>rsp</code> 在 <code>call</code> 时 16 字节对齐（否则 glibc 中 <code>movaps</code> 会崩溃）。函数序言
+<code>push ebp; mov ebp, esp; sub esp, N</code> 与尾声 <code>leave; ret</code> 构成了栈帧的「沙盒」，而
+<code>call</code> = <code>push 下一条指令; jmp func</code>、<code>ret</code> = <code>pop eip</code>，则是所有栈溢出利用的物理基础。</p>
+
+<h2>1.4 五大防护机制与 checksec 解读</h2>
+<table>
+<tr><th style="width:14%">机制</th><th style="width:30%">作用点</th><th>原理一句话</th><th style="width:16%">绕过思路</th></tr>
+<tr><td>RELRO</td><td>链接期 / 装载期</td><td>Partial：GOT 可写；Full：启动即绑定全部符号并 <code>mprotect</code> 只读</td><td>Partial 可改 GOT；Full 只能打栈/堆</td></tr>
+<tr><td>Canary</td><td>编译期 + 运行时</td><td>栈帧中插入随机 cookie，返回前校验，破坏即 <code>__stack_chk_fail</code></td><td>泄露 canary / 不覆盖它（本实验未开启）</td></tr>
+<tr><td>ASLR</td><td>装载期</td><td>随机化栈、堆、共享库、mmap 基址（页对齐）</td><td>信息泄露（GOT/栈地址）后计算基址</td></tr>
+<tr><td>PIE</td><td>链接期</td><td>可执行文件本身也按随机基址装载</td><td>泄露代码地址 / 部分覆盖低 12 位</td></tr>
+<tr><td>NX / DEP</td><td>页表</td><td>数据页不可执行，注入 shellcode 失效</td><td><b>ROP</b>：复用已有代码片段（本实验核心）</td></tr>
+</table>
+<p>本实验 9 个目标程序的 <code>checksec</code> 结果（完整输出见 <code>assets/checksec.txt</code>）可归纳为：全部 <b>无 Canary</b>；
+除 smallest（No RELRO）外均为 <b>Partial RELRO</b>；除 level5/smallest 外均为 <b>32 位非 PIE</b>；全部 <b>NX 开启</b>。
+也就是说：栈溢出可直达返回地址，但数据段不可执行——这正好把题目逼向 ROP。</p>
+
+<h2>1.5 环境差异与适配（glibc 2.39 / 新内核）</h2>
+<p>这些题目大多产出于 2015—2017 年（glibc 2.23 时代），直接搬到 Ubuntu 24.04 / glibc 2.39 上会遇到三类真实差异，本实验全部如实记录并给出解决方案：</p>
+
+<div class="box amber">
+<b>差异 1：ret2shellcode 的 <code>.bss</code> 不再可执行。</b>
+原始二进制只有两个 <code>PT_LOAD</code>：代码段 R E、数据段 RW；<code>buf2（0x804a080）</code> 位于 RW 数据段，
+现代内核严格按 <code>p_flags</code> 映射页权限，跳过去会触发 NX。老式 ld 常把含 <code>.bss</code> 的段标成 RWE，
+这是「当年能打、现在打不通」的根源。<br>
+<b>解决：</b><code>patch_rwx.py</code> 只修改程序头中 RW 段的 <code>p_flags</code>（补上 <code>PF_X</code>），生成
+<code>ret2shellcode_rwx</code>，不改任何代码；报告中保留了补丁前后的 <code>readelf -lW</code> 对比。
+</div>
+
+<div class="box amber">
+<b>差异 2：glibc ≥ 2.34 给 <code>_dl_fixup</code> 加了版本检查。</b>
+ret2dlresolve 伪造的 <code>sym_index</code> 很大，<code>versym[sym_index]</code> 会越界读到随机内存，进而解引用
+<code>l_versions[ndx]</code> 崩溃——这是本题在 24.04 上「经典脚本直接段错误」的真正原因（第 3.6 节给出绕过）。<br>
+<b>解决：</b>挑选 <code>sym_index</code> 使越界读取落在只读段之后的零填充页，值为 0 → <code>version = NULL</code>，恢复经典语义。
+</div>
+
+<div class="box amber">
+<b>差异 3：libc 版本与栈对齐都比课件年代新。</b>
+ret2libc3 通过 <code>ldd</code> 动态读取当前 libc 计算偏移；同时发现 main 序言中的
+<code>and esp, 0xfffffff0</code> 使第二次进入 main 时溢出偏移从 112 变为 104（详见 2.6 节）。
+这类「静态反编译值不可盲信」的问题是本报告 Best Practice 的重要来源。
+</div>

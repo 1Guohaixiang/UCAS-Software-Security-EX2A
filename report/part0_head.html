@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>《软件与系统安全》实验 2A 报告</title>
+<style>
+@page {
+  size: A4;
+  margin: 18mm 16mm 18mm 16mm;
+  @bottom-center {
+    content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+    font-family: "Noto Sans CJK SC";
+    font-size: 8.5pt; color: #666;
+  }
+  @top-right {
+    content: "《软件与系统安全》实验 2A · 郭海翔 · 202628015059009";
+    font-family: "Noto Sans CJK SC"; font-size: 7.5pt; color: #999;
+  }
+}
+@page :first { @top-right { content: ""; } @bottom-center { content: ""; } }
+
+html { font-family: "Noto Serif CJK SC", "Noto Sans CJK SC", serif; font-size: 10.2pt; line-height: 1.62; color: #1a1a1a; }
+body { margin: 0; }
+h1, h2, h3, h4 { font-family: "Noto Sans CJK SC", sans-serif; color: #12325c; }
+h1 { font-size: 17pt; margin: 0 0 10pt; border-bottom: 2.5pt solid #12325c; padding-bottom: 4pt; page-break-before: always; }
+h1.nobreak { page-break-before: avoid; }
+h2 { font-size: 12.6pt; margin: 16pt 0 6pt; border-left: 4pt solid #2b5d99; padding-left: 6pt; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; color: #1b4b7f; }
+p { margin: 4pt 0; text-align: justify; }
+ul, ol { margin: 4pt 0 4pt 18pt; padding: 0; }
+li { margin: 2pt 0; }
+code { font-family: "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; font-size: 8.6pt; background: #eef1f5; padding: 0 2pt; border-radius: 2pt; }
+pre { font-family: "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; font-size: 7.6pt; line-height: 1.36;
+      background: #10151c; color: #d8e0ea; padding: 7pt 9pt; border-radius: 3pt; white-space: pre-wrap;
+      word-break: break-all; margin: 6pt 0; page-break-inside: avoid; }
+pre .c { color: #7fa6d0; }   /* comment */
+.cap { font-size: 8.2pt; color: #555; margin: 2pt 0 10pt; font-family: "Noto Sans CJK SC"; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 8pt; font-size: 8.8pt; font-family: "Noto Sans CJK SC", sans-serif; page-break-inside: avoid; }
+th, td { border: 0.5pt solid #9fb0c4; padding: 3pt 5pt; vertical-align: top; }
+th { background: #dfe8f3; font-weight: 600; }
+tr:nth-child(even) td { background: #f6f9fc; }
+.tag { display: inline-block; font-family: "Noto Sans CJK SC"; font-size: 7.6pt; padding: 1pt 5pt; border-radius: 8pt; background: #e3edf9; color: #12325c; margin-right: 4pt; }
+.ok { color: #1a7f37; font-weight: 700; }
+.warn { color: #a15c00; font-weight: 700; }
+.fail { color: #b42318; font-weight: 700; }
+.box { border: 0.6pt solid #9fb0c4; background: #f7fafd; padding: 7pt 9pt; margin: 7pt 0; border-radius: 3pt; page-break-inside: avoid; }
+.box.blue { border-left: 4pt solid #2b5d99; }
+.box.amber { border-left: 4pt solid #d98a00; background: #fffaf0; }
+.box.green { border-left: 4pt solid #1a7f37; background: #f4fbf5; }
+.small { font-size: 8.6pt; color: #555; }
+
+/* 栈布局图 */
+.stack { border-collapse: collapse; width: 62%; margin: 8pt auto; font-family: "DejaVu Sans Mono", "Noto Sans CJK SC"; font-size: 8.2pt; }
+.stack td { border: 0.6pt solid #5b6b7f; padding: 2.5pt 6pt; text-align: left; }
+.stack td.addr { color: #666; width: 22%; font-size: 7.6pt; }
+.stack td.hl { background: #ffe9c7; font-weight: 700; }
+.stack td.hl2 { background: #d9e9ff; font-weight: 700; }
+.stack td.dim { color: #888; background: #f2f2f2; }
+.stack .up { text-align: center; font-size: 7.5pt; color: #555; border: none; }
+
+/* 封面 */
+.cover { height: 240mm; display: block; page-break-after: always; }
+.cover .course { font-family: "Noto Sans CJK SC"; font-size: 13pt; letter-spacing: 3pt; color: #2b5d99; text-align: center; margin-top: 28mm; }
+.cover .title { font-family: "Noto Sans CJK SC"; font-size: 26pt; font-weight: 700; color: #12325c; text-align: center; margin: 10mm 18mm 4mm; line-height: 1.35; }
+.cover .sub { font-family: "Noto Sans CJK SC"; font-size: 13pt; color: #3b5b80; text-align: center; margin-bottom: 18mm; }
+.cover .info { width: 118mm; margin: 0 auto; font-family: "Noto Sans CJK SC"; font-size: 10.5pt; }
+.cover .info td { border: none; border-bottom: 0.5pt solid #b9c7d8; padding: 5pt 4pt; }
+.cover .url { margin: 12mm auto 0; width: 150mm; text-align: center; font-family: "DejaVu Sans Mono"; font-size: 9.4pt;
+              border: 1pt dashed #2b5d99; background: #eef4fb; padding: 7pt; color: #12325c; word-break: break-all; }
+.cover .url b { font-family: "Noto Sans CJK SC"; font-size: 9pt; display: block; margin-bottom: 2pt; }
+.toc { font-family: "Noto Sans CJK SC"; font-size: 10pt; }
+.toc div { margin: 3.2pt 0; }
+.toc .l1 { font-weight: 700; color: #12325c; margin-top: 7pt; }
+.toc .l2 { margin-left: 16pt; color: #333; }
+.toc .p { float: right; color: #777; }
+.keep { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ========================= 封面 ========================= -->
+<div class="cover">
+  <div class="course">中国科学院大学 · 网络空间安全学院</div>
+  <div class="title">《软件与系统安全》<br>实验 2A：基于栈溢出的 ROP 利用</div>
+  <div class="sub">实验报告与复现 Writeup（Linux / x86 &amp; x86-64）</div>
+
+  <table class="info">
+    <tr><td style="width:28%">姓　　名</td><td>郭海翔</td></tr>
+    <tr><td>学　　号</td><td>202628015059009</td></tr>
+    <tr><td>完成日期</td><td>2026 年 12 月 6 日</td></tr>
+    <tr><td>实验环境</td><td>Ubuntu 24.04.4 LTS（WSL2，内核 6.6.87）· glibc 2.39 · pwntools 4.15.1</td></tr>
+    <tr><td>完成题量</td><td>基础 6 题（7 个 Exp）＋ 中级 1 题 ＋ 高级 2 题（3 个 Exp）</td></tr>
+  </table>
+
+  <div class="url">
+    <b>开源代码 Git 仓库（完整提交记录）</b>
+    __GIT_URL__
+  </div>
+</div>
+
+<!-- ========================= 目录 ========================= -->
+<div class="toc">
+  <h1 class="nobreak" style="page-break-before:avoid">目　录</h1>
+  <div class="l1">第 1 章　实验概述与环境搭建 <span class="p">1</span></div>
+  <div class="l2">1.1 实验目标与完成情况总览 <span class="p">1</span></div>
+  <div class="l2">1.2 实验环境与工具链 <span class="p">1</span></div>
+  <div class="l2">1.3 进程内存、ELF 与 x86 调用约定速览 <span class="p">2</span></div>
+  <div class="l2">1.4 五大防护机制与 checksec 解读 <span class="p">3</span></div>
+  <div class="l2">1.5 环境差异与适配（glibc 2.39 / 新内核） <span class="p">3</span></div>
+
+  <div class="l1">第 2 章　基础 ROP 复现与分析（6 题） <span class="p">5</span></div>
+  <div class="l2">2.1 ret2text：返回到现成的 system("/bin/sh") <span class="p">5</span></div>
+  <div class="l2">2.2 ret2shellcode：把 shellcode 写进可执行缓冲区 <span class="p">6</span></div>
+  <div class="l2">2.3 ret2syscall：无 system 时直接构造 execve <span class="p">8</span></div>
+  <div class="l2">2.4 ret2libc1：cdecl 栈帧与 system@plt <span class="p">9</span></div>
+  <div class="l2">2.5 ret2libc2：两种栈布局方案对比 <span class="p">10</span></div>
+  <div class="l2">2.6 ret2libc3：GOT 泄露、两阶段利用与偏移陷阱 <span class="p">12</span></div>
+
+  <div class="l1">第 3 章　中 / 高级 ROP 深度实战专题 <span class="p">15</span></div>
+  <div class="l2">3.1 选题背景与赛题条件 <span class="p">15</span></div>
+  <div class="l2">3.2 中级：ret2csu 的底层原理 <span class="p">15</span></div>
+  <div class="l2">3.3 中级：ret2csu 攻击链与 GDB 验证 <span class="p">17</span></div>
+  <div class="l2">3.4 高级：ret2dlresolve 与延迟绑定三表 <span class="p">18</span></div>
+  <div class="l2">3.5 高级：伪造结构的逐字节推导 <span class="p">20</span></div>
+  <div class="l2">3.6 现代 glibc 上的两个“坑”与绕过（How） <span class="p">21</span></div>
+  <div class="l2">3.7 高级：SROP 与 smallest 的信号帧利用 <span class="p">23</span></div>
+  <div class="l2">3.8 多方案横向对比 <span class="p">25</span></div>
+  <div class="l2">3.9 实测验证 <span class="p">26</span></div>
+
+  <div class="l1">第 4 章　Best Practice 与 ROP 利用方法论 <span class="p">27</span></div>
+  <div class="l1">第 5 章　开发过程与提交说明 <span class="p">29</span></div>
+  <div class="l1">附录 A　一键回归验证与关键证据 <span class="p">30</span></div>
+</div>

@@ -1,0 +1,13 @@
+Breakpoint 1 at 0x4000be
+
+Program received signal SIGSEGV, Segmentation fault.
+0x00007fffffffdeb3 in ?? ()
+--- 命中断点：syscall，rax=15 即 rt_sigreturn ---
+rax            0x0                 0
+rsp            0x7fffffffdc30      0x7fffffffdc30
+rsi            0x7fffffffdc28      140737488346152
+rdx            0x400               1024
+=> 0x7fffffffdeb3:	add    %al,(%rax)
+   0x7fffffffdeb5:	add    %al,(%rax)
+   0x7fffffffdeb7:	(bad)
+   0x7fffffffdeb8:	push   $0x2f656d6f

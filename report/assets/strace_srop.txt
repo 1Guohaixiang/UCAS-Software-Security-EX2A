@@ -1,0 +1,20 @@
+--- exploit output (tail) ---
+uid=1000(ghx) gid=1000(ghx) groups=1000(ghx),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),1001(docker)
+ghx
+/home/ghx/ex2A_repo/src/03_advanced_rop/srop_smallest
+__PWNED__
+[+] 成功拿到 shell，命令回显如上
+[*] Process '/home/ghx/ex2A_repo/src/03_advanced_rop/srop_smallest/smallest' stopped with exit code 0 (pid 4182)
+--- 关键系统调用：/tmp/srop.trace ---
+4182  read(0,  <unfinished ...>
+4182  read(0,  <unfinished ...>
+4182  rt_sigreturn({mask=[]})           = 59
+4182  execve("/bin/sh", NULL, NULL)     = 0
+4182  read(0,  <unfinished ...>
+4183  execve("/usr/bin/id", ["id"], 0x616b26bfd3c8 /* 1 var */ <unfinished ...>
+4183  <... execve resumed>)             = 0
+4182  rt_sigreturn({mask=[]})           = 4183
+4184  execve("/usr/bin/whoami", ["whoami"], 0x616b26bfd3c8 /* 1 var */ <unfinished ...>
+4184  <... execve resumed>)             = 0
+4182  rt_sigreturn({mask=[]} <unfinished ...>
+4182  <... rt_sigreturn resumed>)       = 4184
