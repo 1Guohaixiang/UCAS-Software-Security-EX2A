@@ -898,7 +898,8 @@ advanced  SROP (smallest)                   2.4s  PASS (OK)
 
 <h2>5.1 Git 仓库与提交轨迹</h2>
 <p>完整源码与分阶段提交记录托管于：<b>https://github.com/1Guohaixiang/UCAS-Software-Security-EX2A</b></p>
-<pre>21c2a55 docs: add stack layout diagrams, report sources and demo recording script
+<pre>97b009a docs: add final report pdf
+21c2a55 docs: add stack layout diagrams, report sources and demo recording script
 1b1c450 test: add unified automated verification script for all challenges
 bf2d40d feat(advanced): solve SROP (smallest) with forged sigreturn frame
 80a7c56 feat(advanced): solve ret2dlresolve with manual and pwntools exploits
@@ -911,6 +912,18 @@ bf2d40d feat(advanced): solve SROP (smallest) with forged sigreturn frame
 7cf8590 feat(basic): solve ret2text and add exploit script
 63a65cc chore: initialize ex2A workspace and environment setup
 
+--- 97b009a docs: add final report pdf
+
+ report/build_report.py                             |   2 +-
+ report/part0_head.html                             |  46 +-
+ report/part0_toc.html                              |  33 +
+ report/part1_ch1.html                              |  12 +-
+ report/part2_ch2.html                              |  14 +-
+ report/part3_ch3.html                              |  20 +-
+ report/part4_ch45.html                             |   6 +-
+ report/report.html                                 | 994 +++++++++++++++++++++
+ ...67\347\277\224_202628015059009_ex2A_report.pdf" | Bin 0 -> 1208908 bytes
+ 9 files changed, 1063 insertions(+), 64 deletions(-)
 --- 21c2a55 docs: add stack layout diagrams, report sources and demo recording script
 
  report/assets/checksec.txt          |  79 +++++++++
@@ -933,12 +946,7 @@ bf2d40d feat(advanced): solve SROP (smallest) with forged sigreturn frame
 --- 1b1c450 test: add unified automated verification script for all challenges
 
  src/verify_all.py | 92 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 92 insertions(+)
---- bf2d40d feat(advanced): solve SROP (smallest) with forged sigreturn frame
-
- src/03_advanced_rop/srop_smallest/exp_srop.py | 145 ++++++++++++++++++++++++++
- src/03_advanced_rop/srop_smallest/smallest    | Bin 0 -> 408 bytes
- 2 files changed, 145 insertions(+)</pre>
+ 1 file changed, 92 insertions(+)</pre>
 <div class="cap">图 5-1　<code>git log --oneline --stat</code> 节选（完整记录见仓库）</div>
 
 <h2>5.2 源码目录说明</h2>
