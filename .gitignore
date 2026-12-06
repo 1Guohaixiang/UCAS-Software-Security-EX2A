@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+core
+core.*
+*.cast
+*.gif
+*.mp4
+.vscode/
+.idea/
