@@ -9,7 +9,7 @@ ret2dlresolve（pwntools 自动化版）—— 与 exp_manual.py 对比
 
 关键差异（现代 glibc 的坑）：
     默认 data_addr 会让伪造符号的 sym_index 落在 versym 表越界处，
-    glibc >= 2.34 的 _dl_fixup 会因此崩溃。
+    Ubuntu 24.04 / glibc 2.39 的 _dl_fixup 在读取非零越界项时会解引用崩溃。
     这里把 data_addr 调到 dynsym + 16*650 - 8，使
         (data_addr + 8 - dynsym) / 16 == 650
     而 versym[650] 位于只读段之后的零填充页（值为 0），

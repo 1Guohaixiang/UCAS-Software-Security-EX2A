@@ -9,7 +9,7 @@ ret2libc2 方案一（堆栈平衡法）—— gets 写入 "/bin/sh"，用 pop e
 
 栈布局（低地址 -> 高地址）：
     [padding 112B]
-    [gets@plt] [pop ebx; ret] [buf2]           <- gets(0, ?) 实际参数在 [esp+4]
+    [gets@plt] [pop ebx; ret] [buf2]           <- gets(buf2) 实际参数在 [esp+4]
     [system@plt] [0xdeadbeef] [buf2]           <- system(buf2)
 
     为什么需要 pop ebx; ret？

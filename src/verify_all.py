@@ -13,9 +13,11 @@ verify_all.py —— 一键回归验证：依次运行所有 exploit，检查是
 依赖：python3 + pwntools + 32 位运行库（与各 exp 脚本相同）。
 """
 from pathlib import Path
+import os
 import subprocess
 import sys
 import time
+import unicodedata
 
 HERE = Path(__file__).resolve().parent
 
@@ -34,6 +36,14 @@ CASES = [
 ]
 
 
+def disp_width(s: str) -> int:
+    return sum(2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in s)
+
+
+def pad_right(s: str, width: int) -> str:
+    return s + " " * max(0, width - disp_width(s))
+
+
 def run_case(script: Path):
     t0 = time.time()
     try:
@@ -44,10 +54,10 @@ def run_case(script: Path):
             timeout=90,
             text=True,
             errors="replace",
-            env={**__import__("os").environ, "LOG": "error"},
+            env={**os.environ, "LOG": "error"},
         )
     except subprocess.TimeoutExpired:
-        return False, 60.0, "TIMEOUT"
+        return False, time.time() - t0, "TIMEOUT"
     out = p.stdout + p.stderr
     ok = "__PWNED__" in out and "uid=" in out and p.returncode == 0
     detail = "OK" if ok else f"rc={p.returncode}"
@@ -61,19 +71,20 @@ def main():
 
     results = []
     print("=" * 78)
-    print(f"{'级别':<10}{'题目':<32}{'耗时':<8}{'结果'}")
+    print(f"{pad_right('级别', 10)}{pad_right('题目', 34)}{pad_right('耗时', 8)}结果")
     print("=" * 78)
     for level, name, rel in CASES:
         if keyword and keyword not in level and keyword not in name:
             continue
         script = HERE / rel
         if not script.exists():
-            print(f"{level:<10}{name:<32}{'-':<8}MISSING {rel}")
+            print(f"{pad_right(level, 10)}{pad_right(name, 34)}{pad_right('-', 8)}MISSING {rel}")
             results.append((level, name, False, 0.0, "missing"))
             continue
         ok, cost, detail = run_case(script)
         results.append((level, name, ok, cost, detail))
-        print(f"{level:<10}{name:<32}{cost:>5.1f}s  {'PASS' if ok else 'FAIL'} ({detail})")
+        status = f"{'PASS' if ok else 'FAIL'} ({detail})"
+        print(f"{pad_right(level, 10)}{pad_right(name, 34)}{cost:>5.1f}s  {status}")
 
     print("-" * 78)
     total = len(results)

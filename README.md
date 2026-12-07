@@ -30,4 +30,4 @@ python3 verify_all.py -k basic # 只跑基础题
 - 每个 `exp_*.py` 顶部注明运行前提、保护条件、利用思路与栈布局。
 - 脚本使用 `Path(__file__).parent` 定位二进制，任意工作目录均可运行。
 - `ret2shellcode` 原始二进制在现代内核上 `.bss` 为 RW，需先运行 `patch_rwx.py` 生成 RWE 版本（报告中已说明原因）。
-- `ret2dlresolve` 针对 glibc ≥ 2.34 的 versym 版本检查做了适配，见报告第 3.6 节。
+- `ret2dlresolve` 针对 Ubuntu 24.04 / glibc 2.39 下 `_dl_fixup` 的 `versym` 越界检查做了适配，见报告第 3.6 节；`verify_all.py` 全量回归 11/11 通过。

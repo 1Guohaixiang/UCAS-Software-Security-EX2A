@@ -41,7 +41,7 @@ STAGE2_OFFSET = int(os.environ.get("STAGE2_OFFSET", "104"))
 #   main 的序言是 `and esp, 0xfffffff0; add esp, 0xffffff80; ...; lea eax,[esp+0x1c]`，
 #   缓冲区到 saved ebp 的距离取决于“进入 main 时 esp 的对齐状态”。
 #   第一次由 __libc_start_main 正常调用，esp%16==8 -> 偏移 0x6c+4=112；
-#   第二次是我们用 ROP 返回地址进入 main，esp%16==0 -> 偏移变成 0x68+4=104。
+#   第二次是我们用 ROP 返回地址进入 main，esp%16==0 -> 偏移变成 0x64+4=104。
 #   这是“不要盲信静态反编译偏移，要用动态调试/试跑确认”的典型案例。
 #   若环境不同导致偏移变化，可用 STAGE2_OFFSET=... 覆盖。
 
