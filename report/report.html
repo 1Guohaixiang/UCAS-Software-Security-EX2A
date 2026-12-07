@@ -917,7 +917,8 @@ uid=1000(ghx) ... __PWNED__</pre>
 <p>完整源码与分阶段提交记录已开源托管于：<a class="ext" href="https://github.com/1Guohaixiang/UCAS-Software-Security-EX2A"><b>https://github.com/1Guohaixiang/UCAS-Software-Security-EX2A</b></a>（已设为 Public，含源码、报告源文件及完整取证日志）。</p>
 <img class="shot" style="max-height:76mm" src="assets/screenshots/shot_github_repo.png" alt="GitHub 公开仓库截图">
 <div class="cap">图 5-1　GitHub 公开仓库主页与提交状态截图</div>
-<pre>ca0e228 fix(src): align ret2text with course slides, fix comments and verify_all alignment
+<pre>c6ac2b3 docs: fix all P1 errata, add SVG flowchart and real screenshots, polish video banner
+ca0e228 fix(src): align ret2text with course slides, fix comments and verify_all alignment
 02b7d08 docs: fix markdown bold artifact and ret2libc1 typo in ch2 report
 5cf6a10 docs: enrich appendix with gdb and strace evidence
 09291b4 docs: refresh report pdf with final commit history
@@ -926,26 +927,23 @@ uid=1000(ghx) ... __PWNED__</pre>
 1b1c450 test: add unified automated verification script for all challenges
 bf2d40d feat(advanced): solve SROP (smallest) with forged sigreturn frame
 80a7c56 feat(advanced): solve ret2dlresolve with manual and pwntools exploits
-4d98e30 feat(medium): solve ret2csu (level5) x64 ROP challenge
 
---- ca0e228 fix(src): align ret2text with course slides, fix comments and verify_all alignment
+--- c6ac2b3 docs: fix all P1 errata, add SVG flowchart and real screenshots, polish video banner
 
- README.md                                          |   2 +-
- report/assets/strace_srop.txt                      |  46 ++++++++++++++-------
- src/01_basic_rop/ret2libc1/ret2libc1.c             |   0
- src/01_basic_rop/ret2libc2/exp_ret2libc2_v1_pop.py |   2 +-
- src/01_basic_rop/ret2libc2/ret2libc.c              |   0
- src/01_basic_rop/ret2libc3/exp_ret2libc3.py        |   2 +-
- src/01_basic_rop/ret2libc3/ret2libcGOT.c           |   0
- src/01_basic_rop/ret2shellcode/ret2shellcode.c     |   0
- src/01_basic_rop/ret2syscall/ret2syscall.c         |   0
- src/01_basic_rop/ret2text/exp_ret2text.py          |  39 ++++++++++-------
- src/01_basic_rop/ret2text/ret2text.c               |   0
- src/02_medium_rop/ret2csu_level5/libc.so.6         | Bin 1868984 -> 0 bytes
- .../ret2dlresolve_pwn200/exp_auto.py               |   2 +-
- .../ret2dlresolve_pwn200/exp_manual.py             |  16 +++----
- src/verify_all.py                                  |  21 +++++++---
- 15 files changed, 83 insertions(+), 47 deletions(-)</pre>
+ report/assets/screenshots/shot_gdb_evidence.png    | Bin 0 -> 74524 bytes
+ report/assets/screenshots/shot_github_repo.png     | Bin 0 -> 113543 bytes
+ report/assets/screenshots/shot_verify_all.png      | Bin 0 -> 56442 bytes
+ report/build_report.py                             |   4 +-
+ report/part0_head.html                             |  11 +-
+ report/part0_toc.html                              |   2 +-
+ report/part1_ch1.html                              |  11 +-
+ report/part2_ch2.html                              |  52 +--
+ report/part3_ch3.html                              |  65 ++--
+ report/part4_ch45.html                             | 156 ++++-----
+ report/report.html                                 | 349 ++++++++++-----------
+ ...67\347\277\224_202628015059009_ex2A_report.pdf" | Bin 1212593 -> 1553069 bytes
+ video/demo.sh                                      |  17 +-
+ 13 files changed, 327 insertions(+), 340 deletions(-)</pre>
 <div class="cap">图 5-2　<code>git log --oneline --stat</code> 节选（完整记录见仓库）</div>
 
 <h2>5.2 源码目录说明</h2>
