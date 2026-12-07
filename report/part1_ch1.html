@@ -10,7 +10,7 @@ ELF 延迟绑定与 Linux 信号帧这三块底层机制。所有 Exp 均在真�
 
 <table>
 <tr><th style="width:7%">级别</th><th style="width:23%">题目 / 二进制</th><th style="width:9%">架构</th><th style="width:37%">核心机制</th><th style="width:11%">Exp</th><th style="width:13%">状态</th></tr>
-<tr><td>基础</td><td>ret2text</td><td>i386</td><td>返回到程序自带的 <code>system("/bin/sh")</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
+<tr><td>基础</td><td>ret2text</td><td>i386</td><td>直接返回到 <code>secure()</code> 内置 <code>system("/bin/sh")</code> 代码段（<code>0x0804863a</code>）</td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
 <tr><td>基础</td><td>ret2shellcode</td><td>i386</td><td>shellcode 写入 <code>.bss</code>（buf2），劫持到缓冲区执行</td><td>1 个 + 补丁工具</td><td class="ok">✔ 实机 shell</td></tr>
 <tr><td>基础</td><td>ret2syscall</td><td>i386 静态</td><td>gadget 布置 <code>execve</code>，<code>int 0x80</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
 <tr><td>基础</td><td>ret2libc1</td><td>i386</td><td><code>system@plt</code> + <code>.rodata</code> 中的 <code>/bin/sh</code></td><td>1 个</td><td class="ok">✔ 实机 shell</td></tr>
@@ -78,8 +78,8 @@ $ cat /proc/sys/kernel/randomize_va_space
 <tr><td>PIE</td><td>链接期</td><td>可执行文件本身也按随机基址装载</td><td>泄露代码地址 / 部分覆盖低 12 位</td></tr>
 <tr><td>NX / DEP</td><td>页表</td><td>数据页不可执行，注入 shellcode 失效</td><td><b>ROP</b>：复用已有代码片段（本实验核心）</td></tr>
 </table>
-<p>本实验 9 个目标程序的 <code>checksec</code> 结果（完整输出见 <code>assets/checksec.txt</code>）可归纳为：全部 <b>无 Canary</b>；
-除 smallest（No RELRO）外均为 <b>Partial RELRO</b>；除 level5/smallest 外均为 <b>32 位非 PIE</b>；全部 <b>NX 开启</b>。
+<p>本实验 9 个目标程序的 <code>checksec</code> 结果（完整输出见 <code>report/assets/checksec.txt</code>）可归纳为：全部 <b>无 Canary</b>；
+除 smallest（No RELRO）外均为 <b>Partial RELRO</b>；除 level5/smallest 外均为 <b>32 位非 PIE</b>；除 <code>ret2shellcode</code>（<code>GNU_STACK RWE</code>，<code>checksec</code> 标注 <code>Stack: Executable</code> / <code>NX enabled on new kernels</code>）外，其余 8 个目标均开启 <b>NX</b>。
 也就是说：栈溢出可直达返回地址，但数据段不可执行——这正好把题目逼向 ROP。</p>
 
 <h2 id="s15">1.5 环境差异与适配（glibc 2.39 / 新内核）</h2>
@@ -95,9 +95,8 @@ $ cat /proc/sys/kernel/randomize_va_space
 </div>
 
 <div class="box amber">
-<b>差异 2：glibc ≥ 2.34 给 <code>_dl_fixup</code> 加了版本检查。</b>
-ret2dlresolve 伪造的 <code>sym_index</code> 很大，<code>versym[sym_index]</code> 会越界读到随机内存，进而解引用
-<code>l_versions[ndx]</code> 崩溃——这是本题在 24.04 上「经典脚本直接段错误」的真正原因（第 3.6 节给出绕过）。<br>
+<b>差异 2：Ubuntu 24.04 / glibc 2.39 下 <code>_dl_fixup</code> 的符号版本检查会触发越界崩溃。</b>
+<code>_dl_fixup</code> 通过 <code>DT_VERSYM</code> 读取 <code>versym[sym_index]</code>；伪造的 <code>sym_index</code> 远超真实符号表，若越界读取落到非零内存，就会解引用 <code>l_versions[ndx]</code> 崩溃——这是经典脚本在 24.04 上直接段错误的真正原因（第 3.6 节给出绕过）。<br>
 <b>解决：</b>挑选 <code>sym_index</code> 使越界读取落在只读段之后的零填充页，值为 0 → <code>version = NULL</code>，恢复经典语义。
 </div>
 

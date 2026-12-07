@@ -4,7 +4,16 @@ cd "$(dirname "$0")/../src" || exit 1
 export PATH=/home/ghx/.venv/pwn/bin:$PATH
 export PYTHONUNBUFFERED=1
 
-B() { printf '\n\033[1;36m╔══════════════════════════════════════════════════════════════════════╗\n║ %-68s ║\n╚══════════════════════════════════════════════════════════════════════╝\033[0m\n' "$1"; sleep 1.2; }
+B() {
+  python3 - "$1" <<'PY'
+import sys, unicodedata
+s = sys.argv[1]
+w = sum(2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in s)
+pad = " " * max(0, 68 - w)
+print(f"\n\033[1;36m╔{'═'*70}╗\n║ {s}{pad} ║\n╚{'═'*70}╝\033[0m")
+PY
+  sleep 1.2
+}
 R() { echo -e "\033[1;33m\$ $*\033[0m"; sleep 0.4; }
 
 clear
@@ -28,7 +37,7 @@ R "ls -R 01_basic_rop 02_medium_rop 03_advanced_rop | head -40"
 ls -R 01_basic_rop 02_medium_rop 03_advanced_rop | head -40
 sleep 3
 
-B "1. ret2text —— 返回到现成的 system(\"/bin/sh\")"
+B "1. ret2text —— 返回到 .text 现成 system(\"/bin/sh\")"
 R "python3 01_basic_rop/ret2text/exp_ret2text.py"
 python3 01_basic_rop/ret2text/exp_ret2text.py
 sleep 2.5
@@ -85,7 +94,7 @@ B "10. 一键回归 verify_all.py + Git 提交记录"
 R "python3 verify_all.py"
 python3 verify_all.py
 sleep 2
-R "git -C .. log --oneline -12"
-git -C .. log --oneline -12
+R "git -C .. log --oneline -15"
+git -C .. log --oneline -15
 printf '\n\033[1;32m演示结束：11/11 全部通过，所有题目均实测拿到 shell。\033[0m\n\n'
 sleep 4

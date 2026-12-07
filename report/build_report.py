@@ -23,8 +23,8 @@ def main():
              [(0, "head"), (0, "toc"), (1, "ch1"), (2, "ch2"), (3, "ch3"), (4, "ch45")]]
     html = "".join(p.read_text(encoding="utf-8") for p in parts)
 
-    log = git("log", "--oneline", "-13")
-    log_stat = git("log", "--stat", "-3", "--format=--- %h %s")
+    log = git("log", "--oneline", "-10")
+    log_stat = git("log", "--stat", "-1", "--format=--- %h %s")
     log_text = log.rstrip() + "\n\n" + log_stat.rstrip()
 
     html = html.replace("__GIT_URL__", url).replace("__GIT_LOG__", log_text)

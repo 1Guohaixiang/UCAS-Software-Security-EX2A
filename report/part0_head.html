@@ -26,7 +26,7 @@ h1 { font-size: 17pt; margin: 0 0 10pt; border-bottom: 2.5pt solid #12325c; padd
 h1.nobreak { page-break-before: avoid; }
 h2 { font-size: 12.6pt; margin: 16pt 0 6pt; page-break-after: avoid; border-left: 4pt solid #2b5d99; padding-left: 6pt; }
 h3 { font-size: 11pt; margin: 12pt 0 4pt; page-break-after: avoid; color: #1b4b7f; }
-p { margin: 4pt 0; text-align: justify; }
+p { margin: 4pt 0; text-align: left; }
 ul, ol { margin: 4pt 0 4pt 18pt; padding: 0; }
 li { margin: 2pt 0; }
 code { font-family: "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; font-size: 8.6pt; background: #eef1f5; padding: 0 2pt; border-radius: 2pt; }
@@ -79,6 +79,11 @@ tr:nth-child(even) td { background: #f6f9fc; }
 .toc a::after { content: target-counter(attr(href), page); float: right; color: #777; }
 .toc .l1 a::after { color: #12325c; }
 
+
+a.ext { color: #12325c; text-decoration: underline; }
+.shot { max-width: 100%; max-height: 118mm; width: auto; border: 0.7pt solid #9fb0c4; border-radius: 3pt;
+        display: block; margin: 6pt auto 2pt; page-break-inside: avoid; }
+.svg-wrap { margin: 6pt 0 8pt; text-align: center; page-break-inside: avoid; }
 </style>
 </head>
 <body>
@@ -92,14 +97,14 @@ tr:nth-child(even) td { background: #f6f9fc; }
   <table class="info">
     <tr><td style="width:28%">姓　　名</td><td>郭海翔</td></tr>
     <tr><td>学　　号</td><td>202628015059009</td></tr>
-    <tr><td>完成日期</td><td>2026 年 12 月 6 日</td></tr>
+    <tr><td>完成日期</td><td>2026 年 12 月 7 日</td></tr>
     <tr><td>实验环境</td><td>Ubuntu 24.04.4 LTS（WSL2，内核 6.6.87）· glibc 2.39 · pwntools 4.15.1</td></tr>
     <tr><td>完成题量</td><td>基础 6 题（7 个 Exp）＋ 中级 1 题 ＋ 高级 2 题（3 个 Exp）</td></tr>
   </table>
 
   <div class="url">
     <b>开源代码 Git 仓库（完整提交记录）</b>
-    __GIT_URL__
+    <a class="ext" href="__GIT_URL__">__GIT_URL__</a>
   </div>
 </div>
 
